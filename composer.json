@@ -16,7 +16,7 @@
     "psr/container": "^1.0 || ^2.0",
     "starbug/api": "^0.9",
     "starbug/db": "^0.12",
-    "starbug/products": "^0.9",
+    "starbug/products": "^0.9 || ^0.10",
     "starbug/routing": "^1.0"
   },
   "autoload": {
