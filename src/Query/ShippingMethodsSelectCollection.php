@@ -2,7 +2,7 @@
 namespace Starbug\ShippingMethods\Query;
 
 use Starbug\BoxPacker\ProductBoxPacker;
-use Starbug\Cart\Repository\ProductsRepository;
+use Starbug\Cart\Service\CartService;
 use Starbug\Db\Collection\SelectCollection;
 use Starbug\Db\DatabaseInterface;
 use Starbug\Db\Schema\SchemerInterface;
@@ -16,7 +16,7 @@ class ShippingMethodsSelectCollection extends SelectCollection {
     DatabaseInterface $db,
     SchemerInterface $schemer,
     protected Calculator $rates,
-    protected ProductsRepository $products,
+    protected CartService $cart,
     protected FormatterInterface $price,
     protected ProductBoxPacker $packer
   ) {
@@ -33,7 +33,7 @@ class ShippingMethodsSelectCollection extends SelectCollection {
     if (empty($rows)) {
       return [];
     }
-    $products = $this->products->getProducts();
+    $products = $this->cart->getItems();
     if (empty($products)) {
       return [];
     }

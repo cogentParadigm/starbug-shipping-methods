@@ -7,7 +7,7 @@ use Starbug\Db\DatabaseInterface;
 use Starbug\Db\Schema\SchemerInterface;
 use Starbug\Db\Schema\Schema;
 use Starbug\ShippingMethods\Rate\Calculator;
-use Starbug\Cart\Repository\ProductsRepository;
+use Starbug\Cart\Service\CartService;
 use Starbug\Price\FormatterInterface;
 use Starbug\BoxPacker\ProductBoxPacker;
 
@@ -32,8 +32,8 @@ class ShippingMethodsSelectCollectionTest extends TestCase {
     $rates = $this->createMock(Calculator::class);
     $rates->method('getRate')->willReturn($rateResponse);
 
-    $productsRepo = $this->createMock(ProductsRepository::class);
-    $productsRepo->method('getProducts')->willReturn($products);
+    $cart = $this->createMock(CartService::class);
+    $cart->method('getItems')->with(false)->willReturn($products);
 
     $price = $this->createMock(FormatterInterface::class);
     $price->method('format')->willReturnCallback(function ($v) {
@@ -43,7 +43,7 @@ class ShippingMethodsSelectCollectionTest extends TestCase {
     $packer = $this->createMock(ProductBoxPacker::class);
     $packer->method('getPackages')->willReturn($packages);
 
-    $collection = new TestableShippingMethodsSelectCollection($db, $schemer, $rates, $productsRepo, $price, $packer);
+    $collection = new TestableShippingMethodsSelectCollection($db, $schemer, $rates, $cart, $price, $packer);
     return $collection;
   }
 
@@ -118,8 +118,8 @@ class ShippingMethodsSelectCollectionTest extends TestCase {
     $rates = $this->createMock(Calculator::class);
     $rates->method('getRate')->willReturn(["price" => 1500, "transit" => 3]);
 
-    $productsRepo = $this->createMock(ProductsRepository::class);
-    $productsRepo->method('getProducts')->willReturn($products);
+    $cart = $this->createMock(CartService::class);
+    $cart->method('getItems')->with(false)->willReturn($products);
 
     $price = $this->createMock(FormatterInterface::class);
     $price->method('format')->willReturnCallback(function ($v) {
@@ -135,7 +135,7 @@ class ShippingMethodsSelectCollectionTest extends TestCase {
       return [["weight" => 200, "width" => 10, "length" => 10, "height" => 10]];
     });
 
-    $collection = new TestableShippingMethodsSelectCollection($db, $schemer, $rates, $productsRepo, $price, $packer);
+    $collection = new TestableShippingMethodsSelectCollection($db, $schemer, $rates, $cart, $price, $packer);
 
     $rows = [
       ["id" => 1, "name" => "UPS Standard", "label" => "UPS Standard", "strategy" => "ups", "minimum_weight" => null, "maximum_weight" => "150"],
@@ -178,12 +178,12 @@ class ShippingMethodsSelectCollectionTest extends TestCase {
     $rates = $this->createMock(Calculator::class);
     $rates->method('getRate')->willReturn(["price" => 1500, "transit" => 3]);
 
-    $productsRepo = $this->createMock(ProductsRepository::class);
-    $productsRepo->method('getProducts')->willReturn($products);
+    $cart = $this->createMock(CartService::class);
+    $cart->method('getItems')->with(false)->willReturn($products);
 
     $price = $this->createMock(FormatterInterface::class);
 
-    $collection = new TestableShippingMethodsSelectCollection($db, $schemer, $rates, $productsRepo, $price, $packer);
+    $collection = new TestableShippingMethodsSelectCollection($db, $schemer, $rates, $cart, $price, $packer);
 
     $rows = [["id" => 1, "name" => "UPS Ground", "label" => "UPS Ground", "strategy" => "ups", "minimum_weight" => null, "maximum_weight" => "150"]];
     $results = $collection->filterRows($rows);
