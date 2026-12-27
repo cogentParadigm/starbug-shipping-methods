@@ -29,9 +29,12 @@
       "Starbug\\ShippingMethods\\Tests\\": "tests/"
     }
   },
+  "conflict": {
+    "starbug/cart": "<0.14.0"
+  },
   "suggest": {
     "starbug/box-packer": "Required by the rate aware selection, to pack the cart contents.",
-    "starbug/cart": "Required by the rate aware selection, to read what is being shipped.",
+    "starbug/cart": "Version 0.14.0 or later is required for rate-aware selection to read the items being shipped.",
     "starbug/intl": "Required by the rate aware selection, to look up the destination address.",
     "starbug/price-formatter": "Required by the rate aware selection, to format the rates."
   }
