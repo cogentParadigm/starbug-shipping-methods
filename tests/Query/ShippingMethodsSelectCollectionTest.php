@@ -95,6 +95,17 @@ class ShippingMethodsSelectCollectionTest extends TestCase {
     $results = $collection->filterRows($rows);
     $this->assertCount(1, $results);
     $this->assertSame(1500, $results[0]["price"]);
+    $this->assertSame(3, $results[0]["transit"]);
+  }
+
+  public function testZeroCostQuoteIsAvailableButFalseIsNot(): void {
+    $products = [["sku" => "A", "weight" => 100, "qty" => 1, "width" => 10, "length" => 10, "height" => 10]];
+    $packages = [["weight" => 100, "width" => 10, "length" => 10, "height" => 10]];
+    $rows = [["id" => 1, "name" => "Ground", "label" => "Ground"]];
+
+    $free = $this->createCollection($products, $packages, 0)->filterRows($rows);
+    $this->assertSame(0, $free[0]["price"]);
+    $this->assertSame([], $this->createCollection($products, $packages, false)->filterRows($rows));
   }
 
   public function testMultipleMethodsWithDifferentLimits() {

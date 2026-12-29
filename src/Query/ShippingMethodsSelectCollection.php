@@ -62,17 +62,21 @@ class ShippingMethodsSelectCollection extends SelectCollection {
         continue;
       }
       $maxBoxWeight = max(array_column($packages, "weight"));
-      $postPackValid = $maximumWeight === null || $maxBoxWeight <= $maximumWeight;
-      if ($postPackValid && $response = $this->rates->getRate($method, $packages)) {
-        if (is_array($response)) {
-          $row["price"] = $response["price"];
-          $row["label"] .= " - " . $this->price->format($response["price"]) . " (estimated delivery in " . $response["transit"] . " business days)";
-        } else {
-          $row["price"] = $response;
-          $row["label"] .= " - ".$this->price->format($response);
-        }
-        $results[] = $row;
+      if ($maximumWeight !== null && $maxBoxWeight > $maximumWeight) {
+        continue;
       }
+      $response = $this->rates->getRate($method, $packages);
+      $price = is_array($response) ? ($response["price"] ?? null) : $response;
+      if (!is_numeric($price)) {
+        continue;
+      }
+      $row["price"] = $price;
+      $row["label"] .= " - ".$this->price->format($price);
+      if (is_array($response) && isset($response["transit"])) {
+        $row["transit"] = $response["transit"];
+        $row["label"] .= " (estimated delivery in ".$row["transit"]." business days)";
+      }
+      $results[] = $row;
     }
     return $results;
   }
